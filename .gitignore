@@ -1,0 +1,12 @@
+node_modules/
+
+# Generated fixtures (large, reproducible with `npm run setup`)
+fixtures/
+
+# Scratch output of the cases themselves
+.tmp/
+
+# Private research notes for the article
+investigacion.md
+
+.DS_Store

@@ -1,0 +1,25 @@
+{
+  "name": "green-software-bench",
+  "version": "0.1.0",
+  "description": "A friendly green software benchmark for Node projects",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "setup": "node runner/setup.mjs",
+    "bench": "node runner/run.mjs",
+    "bench:dry": "node runner/run.mjs --no-energy --runs 2 --warmup 0 --cooldown 0",
+    "summary": "node runner/summary.mjs"
+  },
+  "dependencies": {
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.31",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
