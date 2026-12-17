@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-17T10-28-34-644Z",
+  "startedAt": "2026-12-17T10:28:34.645Z",
+  "machine": {
+    "model": "Mac16,8",
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "memoryGB": 24,
+    "os": "Darwin 27.0.0",
+    "macos": "27.0.1"
+  },
+  "node": "v26.13.1",
+  "params": {
+    "runs": 10,
+    "warmup": 1,
+    "cooldownS": 5,
+    "idleS": 30,
+    "intervalMs": 100,
+    "measureEnergy": true
+  },
+  "cases": [
+    {
+      "name": "streams",
+      "variants": [
+        "read-file",
+        "stream-readline"
+      ]
+    },
+    {
+      "name": "logging",
+      "variants": [
+        "console-object",
+        "console-json",
+        "pino-sync",
+        "pino-async"
+      ]
+    },
+    {
+      "name": "build",
+      "variants": [
+        "tsc",
+        "tsc-nocheck",
+        "esbuild",
+        "swc"
+      ]
+    }
+  ],
+  "idle": {
+    "before": {
+      "energyJ": 8.258386229999997,
+      "sampledS": 29.757469999999994,
+      "samples": 245,
+      "avgPowerW": 0.27752313049462873
+    },
+    "after": {
+      "energyJ": 1.28227892,
+      "sampledS": 29.703409999999995,
+      "samples": 243,
+      "avgPowerW": 0.043169417922050035
+    }
+  },
+  "finishedAt": "2026-12-17T10:44:03.099Z"
+}

@@ -57,13 +57,20 @@ Options for `npm run summary -- [raw.csv] <options>`: `--intensity` (gCO2eq/kWh,
 
 Results go to `results/`: `raw-*.csv` (one row per run), `meta-*.json` (machine, versions, parameters, idle power) and `summary-*.md`.
 
+The repo includes two runs on a MacBook Pro 14" (M4 Pro, 24 GB), each with 10 runs per variant:
+
+| Run | Status |
+|---|---|
+| `2026-12-17T10-28-34-644Z` | **Reference.** The measurement window covers every run. |
+| `2026-12-16T10-23-09-665Z` | Kept for the record. The window covered only ~85-95% of each run, so absolute energy is ~1-8% lower. The percentages against each baseline are within 1-3 points of the reference run. |
+
 ## Method
 
 1. **Idle baseline.** Measure the machine doing nothing for 30 s, before the benchmark and again after it (to see thermal or background drift).
 2. **Warm-up.** One unmeasured run per variant.
 3. **Measured runs.** Every round runs all variants in a **random order**, with a cooldown before each run. For each run:
    - `powermetrics --samplers cpu_power -i 100 -b 1` samples SoC power (CPU + GPU + ANE) and the runner integrates it over time → **energy (J)**.
-   - **The window always covers the whole run.** The workload starts only after the first sample has ended, and the meter stops only after a sample that ends after the workload. The window is therefore up to one sample longer at each end, and the runner warns if it is ever shorter than the run. (Before 2026-12-17 the window covered only ~85-95% of each run; the results from 2026-12-16 underestimate absolute energy by ~5-15%.)
+   - **The window always covers the whole run.** The workload starts only after the first sample has ended, and the meter stops only after a sample that ends after the workload. The window is therefore up to one sample longer at each end, and the runner warns if it is ever shorter than the run. (Before 2026-12-17 the window covered only ~85-95% of each run; see the 2026-12-16 run above.)
    - `/usr/bin/time -l` gives **wall time, CPU time (user + sys) and peak memory**.
    - **Net energy** = energy − idle power × sampled time. This is what the variants are compared on.
 4. **Summary.** Median and interquartile range (p25–p75) per variant.
