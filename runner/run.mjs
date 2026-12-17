@@ -112,14 +112,25 @@ for (let run = 1; run <= runs; run++) {
     if (cooldownS > 0) await sleep(cooldownS * 1000);
 
     const meter = measureEnergy ? startPowermetrics({ intervalMs }) : null;
-    // Give powermetrics one interval to start sampling before the workload.
-    if (meter) await sleep(intervalMs);
+    // Start the workload only once powermetrics is sampling, and stop the meter
+    // only after a sample that ends after the workload (see powermetrics.mjs).
+    if (meter) await meter.ready;
     const t = await timedRun({ command: v.command, stdoutFile: v.stdoutFile, cwd: ROOT });
+    if (meter) await meter.coverUntil(Date.now());
     const e = meter ? await meter.stop() : null;
 
+    // The window must be at least as long as the run. If it isn't, the energy
+    // is underestimated: warn instead of silently recording it.
+    if (e && e.sampledS < t.wallS) {
+      console.warn(
+        `  warning: sampled ${e.sampledS.toFixed(2)}s but the run took ${t.wallS.toFixed(2)}s; energy is underestimated`,
+      );
+    }
+
     const energyJ = e?.energyJ ?? '';
-    // The sampling window is a bit longer than the run; subtract idle over that
-    // whole window so the extra margin doesn't count as workload energy.
+    // The sampling window is a bit longer than the run (up to one sample at
+    // each end); subtract idle over that whole window so the margin doesn't
+    // count as workload energy.
     const netEnergyJ = e ? Math.max(0, e.energyJ - idlePowerW() * e.sampledS) : '';
     appendFileSync(
       rawFile,

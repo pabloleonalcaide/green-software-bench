@@ -62,7 +62,8 @@ Results go to `results/`: `raw-*.csv` (one row per run), `meta-*.json` (machine,
 1. **Idle baseline.** Measure the machine doing nothing for 30 s, before the benchmark and again after it (to see thermal or background drift).
 2. **Warm-up.** One unmeasured run per variant.
 3. **Measured runs.** Every round runs all variants in a **random order**, with a cooldown before each run. For each run:
-   - `powermetrics --samplers cpu_power -i 100` samples SoC power (CPU + GPU + ANE) and the runner integrates it over time → **energy (J)**.
+   - `powermetrics --samplers cpu_power -i 100 -b 1` samples SoC power (CPU + GPU + ANE) and the runner integrates it over time → **energy (J)**.
+   - **The window always covers the whole run.** The workload starts only after the first sample has ended, and the meter stops only after a sample that ends after the workload. The window is therefore up to one sample longer at each end, and the runner warns if it is ever shorter than the run. (Before 2026-12-17 the window covered only ~85-95% of each run; the results from 2026-12-16 underestimate absolute energy by ~5-15%.)
    - `/usr/bin/time -l` gives **wall time, CPU time (user + sys) and peak memory**.
    - **Net energy** = energy − idle power × sampled time. This is what the variants are compared on.
 4. **Summary.** Median and interquartile range (p25–p75) per variant.

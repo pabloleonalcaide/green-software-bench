@@ -17,10 +17,20 @@ export async function canUsePowermetrics() {
   });
 }
 
+// Measurement window. Samples are contiguous, and each one is reported when
+// it ends. To be sure the window covers the whole workload:
+//   1. `await meter.ready` before starting the workload: the first sample has
+//      ended, so sampling is already running when the workload starts.
+//   2. `await meter.coverUntil(Date.now())` when the workload ends: waits for
+//      the first sample that ends after that moment, so the tail is covered too.
+// `-b 1` makes powermetrics write line by line; without it, output to a pipe
+// is block-buffered and samples arrive late.
+// The few extra milliseconds at both ends are mostly idle, and run.mjs
+// subtracts idle power over the whole sampled time.
 export function startPowermetrics({ intervalMs = 100 } = {}) {
   const child = spawn(
     'sudo',
-    ['-n', 'powermetrics', '--samplers', 'cpu_power', '-i', String(intervalMs)],
+    ['-n', 'powermetrics', '--samplers', 'cpu_power', '-i', String(intervalMs), '-b', '1'],
     { stdio: ['ignore', 'pipe', 'pipe'] },
   );
 
@@ -30,6 +40,17 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
   let sampledMs = 0;
   let samples = 0;
   let stderr = '';
+  let exited = false;
+  const sampleListeners = new Set();
+
+  let resolveReady;
+  let rejectReady;
+  const ready = new Promise((resolve, reject) => {
+    resolveReady = resolve;
+    rejectReady = reject;
+  });
+  // Avoid an unhandled rejection if the caller never awaits `ready`.
+  ready.catch(() => {});
 
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk) => {
@@ -48,6 +69,9 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
         energyJ += powerW * (lastElapsedMs / 1000);
         sampledMs += lastElapsedMs;
         samples += 1;
+        const endedAt = Date.now();
+        if (samples === 1) resolveReady();
+        for (const listener of sampleListeners) listener(endedAt);
       }
     }
   });
@@ -55,17 +79,48 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
     stderr += chunk;
   });
 
-  const closed = new Promise((resolve) => child.on('close', resolve));
+  const closed = new Promise((resolve) => {
+    child.on('close', () => {
+      exited = true;
+      rejectReady(new Error(`powermetrics exited before its first sample. stderr: ${stderr.trim() || '(empty)'}`));
+      for (const listener of sampleListeners) listener(null);
+      resolve();
+    });
+  });
 
   return {
+    ready,
+
+    // Resolves once a sample that ends after `timeMs` has been read.
+    coverUntil(timeMs, { timeoutMs = intervalMs * 10 + 2000 } = {}) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          sampleListeners.delete(listener);
+          reject(new Error(`no powermetrics sample arrived within ${timeoutMs} ms after the workload ended`));
+        }, timeoutMs);
+        const listener = (endedAt) => {
+          if (endedAt !== null && endedAt <= timeMs) return;
+          clearTimeout(timer);
+          sampleListeners.delete(listener);
+          if (endedAt === null) reject(new Error('powermetrics exited before covering the workload'));
+          else resolve();
+        };
+        if (exited) listener(null);
+        else sampleListeners.add(listener);
+      });
+    },
+
     async stop() {
+      // Counters are read before SIGINT: the partial sample powermetrics may
+      // print on exit is not part of the window.
+      const result = { energyJ, sampledMs, samples };
       child.kill('SIGINT');
       await closed;
-      if (samples === 0) {
+      if (result.samples === 0) {
         throw new Error(`powermetrics returned no samples. stderr: ${stderr.trim() || '(empty)'}`);
       }
-      const sampledS = sampledMs / 1000;
-      return { energyJ, sampledS, samples, avgPowerW: energyJ / sampledS };
+      const sampledS = result.sampledMs / 1000;
+      return { energyJ: result.energyJ, sampledS, samples: result.samples, avgPowerW: result.energyJ / sampledS };
     },
   };
 }
