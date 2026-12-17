@@ -100,3 +100,7 @@ Change `--intensity`, `--embodied-kg` and `--lifetime-years` to match your grid 
 ## Adding a case
 
 Create `cases/<name>/case.mjs` (see the comment in [`runner/cases.mjs`](runner/cases.mjs) for its shape) and add it to the list in that file.
+
+## How this was made
+
+This benchmark was built together with AI (Claude Opus 5.5, by Anthropic), which helped plan the cases, write the runner and analyse the results; commits it co-wrote carry a `Co-Authored-By` line. The measurements were run on my own machine, and every result and decision was reviewed by me. The carbon footprint of that AI use, estimated with [claude-carbon](https://github.com/gwittebolle/claude-carbon), is reported in the article that goes with this repo.

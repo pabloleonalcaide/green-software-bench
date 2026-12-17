@@ -6,7 +6,8 @@ fixtures/
 # Scratch output of the cases themselves
 .tmp/
 
-# Private research notes for the article
+# Private research notes and draft for the article
 investigacion.md
+articulo-*.md
 
 .DS_Store
