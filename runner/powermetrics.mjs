@@ -4,14 +4,17 @@ import { spawn } from 'node:child_process';
 // integrates it over time to get energy in joules.
 //
 // powermetrics needs root. We call it through `sudo -n` so it never prompts:
-// the user runs `sudo -v` once before the benchmark to cache their credentials.
+// either the user runs `sudo -v` first to cache their credentials (enough for
+// short runs), or a sudoers rule lets them run only powermetrics without a
+// password (needed for runs longer than the sudo cache, see agents/README.md).
 
 const ELAPSED_RE = /\(([\d.]+)ms elapsed\)/;
 const COMBINED_RE = /Combined Power \(CPU \+ GPU \+ ANE\):\s*([\d.]+)\s*mW/;
 
+// Checks with powermetrics itself, so a rule that allows only powermetrics passes.
 export async function canUsePowermetrics() {
   return new Promise((resolve) => {
-    const child = spawn('sudo', ['-n', 'true'], { stdio: 'ignore' });
+    const child = spawn('sudo', ['-n', 'powermetrics', '-h'], { stdio: 'ignore' });
     child.on('close', (code) => resolve(code === 0));
     child.on('error', () => resolve(false));
   });
@@ -39,6 +42,8 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
   let energyJ = 0;
   let sampledMs = 0;
   let samples = 0;
+  // One entry per sample: when it ended (ms since epoch), its length and average power.
+  const timeline = [];
   let stderr = '';
   let exited = false;
   const sampleListeners = new Set();
@@ -70,6 +75,7 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
         sampledMs += lastElapsedMs;
         samples += 1;
         const endedAt = Date.now();
+        timeline.push({ endedAt, ms: lastElapsedMs, powerW });
         if (samples === 1) resolveReady();
         for (const listener of sampleListeners) listener(endedAt);
       }
@@ -113,14 +119,24 @@ export function startPowermetrics({ intervalMs = 100 } = {}) {
     async stop() {
       // Counters are read before SIGINT: the partial sample powermetrics may
       // print on exit is not part of the window.
-      const result = { energyJ, sampledMs, samples };
+      const result = { energyJ, sampledMs, samples, timeline: timeline.slice() };
       child.kill('SIGINT');
+      // sudo does not always relay SIGINT to powermetrics (seen with a sudoers
+      // NOPASSWD rule), and powermetrics runs as root, so we cannot signal it.
+      // Closing its stdout makes its next write fail, and it exits.
+      child.stdout.destroy();
       await closed;
       if (result.samples === 0) {
         throw new Error(`powermetrics returned no samples. stderr: ${stderr.trim() || '(empty)'}`);
       }
       const sampledS = result.sampledMs / 1000;
-      return { energyJ: result.energyJ, sampledS, samples: result.samples, avgPowerW: result.energyJ / sampledS };
+      return {
+        energyJ: result.energyJ,
+        sampledS,
+        samples: result.samples,
+        avgPowerW: result.energyJ / sampledS,
+        timeline: result.timeline,
+      };
     },
   };
 }

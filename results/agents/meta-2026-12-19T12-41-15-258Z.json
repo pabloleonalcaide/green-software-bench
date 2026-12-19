@@ -1,0 +1,45 @@
+{
+  "id": "2026-12-19T12-41-15-258Z",
+  "startedAt": "2026-12-19T12:41:15.279Z",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "memGB": 24,
+    "os": "Darwin 27.3.0"
+  },
+  "ollamaVersion": "0.40.24",
+  "models": [
+    "qwen3:8b",
+    "qwen3:14b"
+  ],
+  "contexts": [
+    "full",
+    "truncate"
+  ],
+  "tasks": [
+    "slugify-accents",
+    "duration-minutes",
+    "chunk-last-group",
+    "groupby-overwrite",
+    "money-padding",
+    "csv-quotes",
+    "deepmerge-nested",
+    "leap-year-400",
+    "roman-900",
+    "backoff-cap"
+  ],
+  "reps": 3,
+  "cooldownS": 10,
+  "intervalMs": 100,
+  "seed": 1,
+  "measureEnergy": true,
+  "idleBefore": {
+    "avgPowerW": 0.1170211977223112,
+    "sampledS": 29.705549999999988
+  },
+  "idleAfter": {
+    "avgPowerW": 0.10639872401159835,
+    "sampledS": 29.735379999999992
+  },
+  "finishedAt": "2026-12-19T15:57:11.082Z"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "toolbox",
+  "private": true,
+  "type": "module",
+  "description": "Small utility library used as the codebase for the agent tasks. Each task injects one bug.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

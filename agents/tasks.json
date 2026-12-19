@@ -1,0 +1,72 @@
+[
+  {
+    "id": "slugify-accents",
+    "file": "src/slugify.mjs",
+    "find": "    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n",
+    "replace": "",
+    "issue": "Slugs for Spanish titles lose letters: slugify('Árbol de canción') returns 'rbol-de-canci-n' instead of 'arbol-de-cancion'. Accented letters should become their plain version."
+  },
+  {
+    "id": "duration-minutes",
+    "file": "src/duration.mjs",
+    "find": "  m: 60 * 1000,",
+    "replace": "  m: 60 * 100,",
+    "issue": "parseDuration('1h30m') returns 3,780,000 instead of 5,400,000. Durations with minutes come out wrong."
+  },
+  {
+    "id": "chunk-last-group",
+    "file": "src/chunk.mjs",
+    "find": "  for (let i = 0; i < items.length; i += size) {",
+    "replace": "  for (let i = 0; i + size <= items.length; i += size) {",
+    "issue": "chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]] and drops the 5. The last, smaller group must be kept."
+  },
+  {
+    "id": "groupby-overwrite",
+    "file": "src/groupBy.mjs",
+    "find": "    if (!groups[key]) groups[key] = [];\n    groups[key].push(item);",
+    "replace": "    groups[key] = [item];",
+    "issue": "groupBy only keeps the last item of each group: grouping three people where two share a team returns one person for that team."
+  },
+  {
+    "id": "money-padding",
+    "file": "src/money.mjs",
+    "find": "String(abs % 100).padStart(2, '0')",
+    "replace": "String(abs % 100)",
+    "issue": "formatCents(1205) returns '12,5 €' instead of '12,05 €'. Amounts with fewer than 10 cents are wrong."
+  },
+  {
+    "id": "csv-quotes",
+    "file": "src/csv.mjs",
+    "find": "    } else if (ch === '\"') {\n      inQuotes = true;\n    } else if (ch === ',') {",
+    "replace": "    } else if (ch === ',') {",
+    "issue": "parseCsvLine('\"Madrid, Spain\",42') splits the quoted field in two and keeps the quotes. Quoted fields with commas must stay as one field, without the quotes."
+  },
+  {
+    "id": "deepmerge-nested",
+    "file": "src/deepMerge.mjs",
+    "find": "      result[key] = deepMerge(result[key], value);",
+    "replace": "      result[key] = value;",
+    "issue": "deepMerge({ db: { host: 'localhost', port: 5432 } }, { db: { port: 6543 } }) loses db.host. Nested objects should be merged, not replaced."
+  },
+  {
+    "id": "leap-year-400",
+    "file": "src/dates.mjs",
+    "find": "(year % 4 === 0 && year % 100 !== 0) || year % 400 === 0",
+    "replace": "year % 4 === 0 && year % 100 !== 0",
+    "issue": "daysInMonth(2000, 2) returns 28, but February 2000 had 29 days."
+  },
+  {
+    "id": "roman-900",
+    "file": "src/roman.mjs",
+    "find": "  [900, 'CM'],\n",
+    "replace": "",
+    "issue": "toRoman(1994) returns 'MDCDXCIV' instead of 'MCMXCIV'."
+  },
+  {
+    "id": "backoff-cap",
+    "file": "src/retry.mjs",
+    "find": "  return Math.min(baseMs * 2 ** attempt, maxMs);",
+    "replace": "  return baseMs * 2 ** attempt;",
+    "issue": "backoffDelay(10) returns 102400 ms, but the delay must never exceed maxMs (10000 ms by default)."
+  }
+]

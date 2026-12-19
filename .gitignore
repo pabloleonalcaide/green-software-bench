@@ -1,5 +1,8 @@
 node_modules/
 
+# Python virtual environment for the agent experiment
+agents/.venv/
+
 # Generated fixtures (large, reproducible with `npm run setup`)
 fixtures/
 
@@ -11,3 +14,6 @@ investigacion.md
 articulo-*.md
 
 .DS_Store
+
+# Progress copies of agent trajectories, written while a run is going
+*.partial
