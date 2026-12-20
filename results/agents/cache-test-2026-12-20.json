@@ -1,0 +1,10 @@
+{
+  "description": "Prompt processing time in Ollama 0.40.24 for real conversations from the measured series (agents/cache-test.py). num_predict 1, so the time is almost all prompt processing. 'tokens' is the whole prompt; Ollama reports it even when part of it is cached.",
+  "date": "2026-12-20",
+  "runs": [
+    { "model": "qwen3:8b", "trajectory": "csv-quotes", "cold": { "tokens": 3288, "s": 9.61 }, "append": { "tokens": 3431, "s": 0.52 }, "afterTruncation": { "tokens": 1700, "s": 4.24 }, "appendAgain": { "tokens": 1843, "s": 0.49 } },
+    { "model": "qwen3:8b", "trajectory": "roman-900", "cold": { "tokens": 6804, "s": 21.81 }, "append": { "tokens": 7072, "s": 1.09 }, "afterTruncation": { "tokens": 4043, "s": 11.53 }, "appendAgain": { "tokens": 4535, "s": 1.71 } },
+    { "model": "qwen3:14b", "trajectory": "csv-quotes", "cold": { "tokens": 3288, "s": 17.99 }, "append": { "tokens": 3431, "s": 0.95 }, "afterTruncation": { "tokens": 1700, "s": 8.01 }, "appendAgain": { "tokens": 1843, "s": 0.89 } },
+    { "model": "qwen3:14b", "trajectory": "roman-900", "cold": { "tokens": 6804, "s": 39.80 }, "append": { "tokens": 7072, "s": 1.91 }, "afterTruncation": { "tokens": 4043, "s": 21.42 }, "appendAgain": { "tokens": 4535, "s": 3.10 } }
+  ]
+}
