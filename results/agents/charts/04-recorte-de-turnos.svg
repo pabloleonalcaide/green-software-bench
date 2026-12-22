@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="t">Qué se reutiliza y qué se vuelve a procesar</title>
+<desc id="d">Con el historial completo, al añadir el turno 6 se reutilizan las instrucciones y los turnos 1 a 5, y solo se procesa el 6. Al recortar los turnos 1 a 3, solo se reutilizan las instrucciones: los turnos 4, 5 y 6 se procesan de nuevo.</desc>
+<rect width="760" height="300" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="600" fill="#191919">Qué se reutiliza y qué se vuelve a procesar</text>
+<rect x="24" y="52" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="42" y="63" font-size="13" fill="#191919">en la caché</text>
+<rect x="140" y="52" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="158" y="63" font-size="13" fill="#191919">se procesa</text>
+<rect x="250" y="52" width="12" height="12" rx="2" fill="#ffffff" stroke="#666666" stroke-dasharray="3 2"/>
+<text x="268" y="63" font-size="13" fill="#191919">borrado</text>
+<text x="24" y="104" font-size="14" font-weight="600" fill="#191919">Historial completo: se añade un turno al final</text>
+<g fill="#257de0">
+<rect x="24" y="116" width="150" height="44" rx="4"/><rect x="180" y="116" width="86" height="44" rx="4"/><rect x="272" y="116" width="86" height="44" rx="4"/><rect x="364" y="116" width="86" height="44" rx="4"/><rect x="456" y="116" width="86" height="44" rx="4"/><rect x="548" y="116" width="86" height="44" rx="4"/>
+</g>
+<rect x="640" y="116" width="86" height="44" rx="4" fill="#f47230"/>
+<text x="24" y="204" font-size="14" font-weight="600" fill="#191919">Historial recortado: se borran los turnos 1, 2 y 3</text>
+<rect x="24" y="216" width="150" height="44" rx="4" fill="#257de0"/>
+<g fill="#ffffff" stroke="#666666" stroke-dasharray="4 3">
+<rect x="180" y="216" width="86" height="44" rx="4"/><rect x="272" y="216" width="86" height="44" rx="4"/><rect x="364" y="216" width="86" height="44" rx="4"/>
+</g>
+<g fill="#f47230">
+<rect x="456" y="216" width="86" height="44" rx="4"/><rect x="548" y="216" width="86" height="44" rx="4"/><rect x="640" y="216" width="86" height="44" rx="4"/>
+</g>
+<g font-size="13" font-weight="600" text-anchor="middle">
+<g fill="#ffffff">
+<text x="99" y="143">instrucciones</text><text x="223" y="143">turno 1</text><text x="315" y="143">turno 2</text><text x="407" y="143">turno 3</text><text x="499" y="143">turno 4</text><text x="591" y="143">turno 5</text><text x="99" y="243">instrucciones</text>
+</g>
+<g fill="#191919">
+<text x="683" y="143">turno 6</text><text x="499" y="243">turno 4</text><text x="591" y="243">turno 5</text><text x="683" y="243">turno 6</text>
+</g>
+<g fill="#666666">
+<text x="223" y="243">turno 1</text><text x="315" y="243">turno 2</text><text x="407" y="243">turno 3</text>
+</g>
+</g>
+</svg>

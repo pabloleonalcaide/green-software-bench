@@ -121,9 +121,9 @@ function vbar(x, y, w, h, fill) {
   const slot = (W - left - right) / limits.length;
   const bw = 56;
   let body = '';
-  body += text(24, 34, 'Cortar antes ahorra mucho y pierde poco', { size: 18, weight: 600 });
+  body += text(24, 34, 'Cortar antes ahorra energía, pero no gratis', { size: 18, weight: 600 });
   body += text(24, 58, 'Energía neta de las 120 ejecuciones si el agente se hubiera parado tras N pasos (Wh),', { size: 13, fill: C.muted });
-  body += text(24, 76, 'recalculada con los datos medidos. Debajo, las tareas que habrían quedado resueltas.', { size: 13, fill: C.muted });
+  body += text(24, 76, 'recalculada con los datos medidos. Debajo, las ejecuciones que habrían quedado resueltas.', { size: 13, fill: C.muted });
   for (const t of [0, 20, 40, 60]) {
     const y = top + plotH - sy(t);
     body += `<line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="${C.grid}"/>`;
@@ -139,8 +139,8 @@ function vbar(x, y, w, h, fill) {
     body += text(x + bw / 2, top + plotH + 40, `${l.solved} resueltas`, { size: 12, fill: C.muted, anchor: 'middle' });
   });
   body += text(left + (slot - bw) / 2 + bw / 2, top + plotH + 58, '(límite usado)', { size: 11, fill: C.muted, anchor: 'middle' });
-  const desc = limits.map((l) => `límite de ${l.limit} pasos: ${fmt(l.totalWh, 1)} Wh y ${l.solved} tareas resueltas`).join('; ');
-  writeFileSync(join(outDir, '02-limite-de-pasos.svg'), svg(W, H, 'Cortar antes ahorra mucho y pierde poco', desc, body));
+  const desc = limits.map((l) => `límite de ${l.limit} pasos: ${fmt(l.totalWh, 1)} Wh y ${l.solved} ejecuciones resueltas`).join('; ');
+  writeFileSync(join(outDir, '02-limite-de-pasos.svg'), svg(W, H, 'Cortar antes ahorra energía, pero no gratis', desc, body));
 }
 
 // ------------------------------------------------ 3. prompt cache

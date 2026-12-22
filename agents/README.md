@@ -18,7 +18,7 @@ Variants: two models (`qwen3:8b`, `qwen3:14b`) × two context strategies:
 
 | Setting | Value | Why |
 |---|---|---|
-| Agent | mini-swe-agent 3.1.0, bash only, no edit tool | The agent as published. Small models struggle with `sed`, and that is part of the result |
+| Agent | mini-swe-agent 3.1.0, bash only, no edit tool | Its own classes, with our prompts and limits, and a subclass that records timings. Small models struggle with `sed`, and that is part of the result |
 | Actions | Text blocks, not native tool calls | With tool calls, Ollama silently drops a call whose JSON does not parse, and the step comes back empty |
 | Thinking | Off (`think: false`) | Shorter, comparable runs. Thinking is a separate variable |
 | Ollama context (`num_ctx`) | 16384 for every variant | The full history always fits; only the agent decides what to send |
